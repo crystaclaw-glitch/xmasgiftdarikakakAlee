@@ -43,3 +43,9 @@ header b{color:#f2c14e;font-weight:400}
 #mu::before{content:"♪"}.mute #mu{opacity:.5}.mute #mu::before{content:"✕"}.playing:not(.mute) #mu{animation:swing 2s ease-in-out infinite}
 @keyframes swing{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
 .foot{width:min(100%,480px);margin:0 auto;padding:22px 22px 40px;text-align:center;font-size:16px;opacity:.8}
+/* input nama di layar awal */
+#form{display:flex;flex-direction:column;align-items:center;gap:12px}
+#nama{width:min(250px,75vw);margin-top:6px;padding:4px 8px;background:transparent;border:0;border-bottom:2px solid #c9a96e;border-radius:0;color:#f6d98a;font:22px 'Kalam',cursive;text-align:center;outline:none}
+#nama::placeholder{color:#f1e6cf;opacity:.5}
+#nama:focus{border-bottom-color:#ffd45e}
+.nm{overflow-wrap:anywhere}
