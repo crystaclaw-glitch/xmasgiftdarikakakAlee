@@ -10,36 +10,45 @@ const audio=$('#bgm');let mute=false;
 function startMusic(){audio.volume=.5;audio.play().then(()=>document.body.classList.add('playing')).catch(()=>{})}
 $('#mu').onclick=()=>{mute=!mute;audio.muted=mute;document.body.classList.toggle('mute',mute)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.pause();else if($('#gate').classList.contains('gone')&&!mute)audio.play().catch(()=>{})});
-$('#open').onclick=()=>{$('#gate').classList.add('gone');startMusic();document.body.classList.add('in');if(typeof onOpen=='function')onOpen()};
+// nama dari input
+let NM='kamu';
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fill=s=>s.replaceAll('{n}',()=>esc(NM));
+$('#form').onsubmit=e=>{e.preventDefault();const v=$('#nama').value.trim();
+ if(!v){$('#nama').value='';$('#nama').focus();return}
+ NM=v;$$('.nm').forEach(el=>el.textContent=NM);document.title='Pohon kecil buat '+NM;$('#nama').blur();
+ $('#gate').classList.add('gone');startMusic();document.body.classList.add('in');if(typeof onOpen=='function')onOpen()};
 // percikan bintang
 function burst(x,y,ch='✦'){for(let k=0;k<9;k++){const s=document.createElement('span');s.className='bt';s.textContent=ch;s.style.left=x+'px';s.style.top=y+'px';const a=Math.random()*6.28,r=40+Math.random()*55;s.style.setProperty('--x',Math.cos(a)*r+'px');s.style.setProperty('--y',Math.sin(a)*r+'px');document.body.append(s);setTimeout(()=>s.remove(),900)}}
 // titik ketuk di atas gambar (koordinat gambar 736x1308)
 const HS={moon:[28,20,175,205],bell:[430,0,560,175],nut:[205,255,335,680],clock:[510,190,680,430],mush:[372,540,505,750],cat:[655,520,736,745],glass:[0,595,160,850],horse:[385,890,685,1140],house:[170,1045,340,1270]};
 for(const k in HS){const[a,b,c,d]=HS[k],o=document.createElement('button');o.className='hs';o.dataset.k=k;o.setAttribute('aria-label',k);
  o.style.cssText=`left:${a/7.36}%;top:${b/13.08}%;width:${(c-a)/7.36}%;height:${(d-b)/13.08}%`;o.innerHTML='<i>✦</i>';$('#scene').append(o)}
-const T={moon:["🌙","Selamat malam, Solasta","Semoga tidurmu nyenyak dan mimpimu manis. Bulan ini ikut nungguin kamu istirahat."],
-bell:["🔔","Ting ting!","Ada yang kangen ngobrol sama kamu. Kapan-kapan kita ketemu ya."],
-cat:["🐈","Meong.","Kucing ini pakai topi Santa dan sama sekali nggak malu. Selamat Natal, katanya."],
-glass:["❄️","Bola kaca","Isinya salju dan harapan baik yang aku titipkan buat kamu."],
-horse:["🐴","Kuda kayu","Semoga hatimu tetap seringan anak kecil yang bangun di pagi Natal."],
-house:["🏠","Rumah mungil","Semoga rumahmu hangat, ramai, dan selalu ada yang nunggu kamu pulang."]};
-const DOA=["Semoga rezekimu lancar dan hatimu tenang.","Semoga tahun depan lebih ramah sama kamu.","Semoga ada hal kecil yang bikin kamu senyum tiap hari.","Semoga kamu selalu dikelilingi orang yang tulus.","Semoga capekmu dibayar pelan-pelan.","Semoga impian yang kamu simpan diam-diam mulai kejadian."];
+const T={moon:["🌙","Selamat malam, {n}","Semoga tidurmu nyenyak, badanmu selalu sehat, dan besok bangun dengan hati yang enteng."],
+bell:["🔔","Ting ting!","Kabar-kabarin ya, {n}. Walaupun sama-sama sibuk, jangan sampai lupa sama teman."],
+cat:["🐈","Meong.","Kucing ini pakai topi Santa dan sama sekali nggak malu. Selamat Natal, {n}, katanya."],
+glass:["❄️","Bola kaca","Isinya salju dan harapan baik: semoga {n} sehat selalu dan dijauhkan dari hari-hari yang berat."],
+horse:["🐴","Kuda kayu","Semoga langkahmu di tahun baru makin mantap, {n}, dan lebih jauh dari tahun ini."],
+house:["🏠","Rumah mungil","Semoga rumahmu hangat, ramai, dan orang-orang di dalamnya sehat semua."]};
+const DOA=["Semoga {n} sehat selalu.","Semoga tahun baru jadi lebih baik dari sebelumnya buat {n}.","Semoga rezeki {n} lancar dan hatinya tenang.","Semoga ada hal kecil yang bikin {n} senyum tiap hari.","Semoga {n} selalu dikelilingi orang yang tulus.","Semoga capeknya {n} dibayar pelan-pelan.","Semoga kita bisa ketemu lagi di Natal berikutnya, {n}."];
+const doa=()=>DOA[Math.floor(Math.random()*DOA.length)];
 const SANTA=['moon','bell','mush','cat','glass','horse','house'];
 let sa,tr,found,tm;
 function hide(){sa=SANTA[Math.floor(Math.random()*SANTA.length)];tr=0;found=false;hud()}
 function hud(){$('#hud').textContent=found?'🎅 Santa ketemu! 🎉':`🎅 cari Santa · ${tr} ketukan`}
-function cd(){const n=new Date(),y=n.getFullYear();if(n.getMonth()==11&&n.getDate()==25)return'<div class="cd">Hari ini Natal!<br><small>selamat, Solasta 🎄</small></div>';
+function cd(){const n=new Date(),y=n.getFullYear();if(n.getMonth()==11&&n.getDate()==25)return fill('<div class="cd">Hari ini Natal!<br><small class="nm">selamat, {n} 🎄</small></div>');
  let t=new Date(y,11,25),l='menuju Natal';if(n>t){t=new Date(y+1,0,1);l='menuju tahun baru'}
  let s=Math.floor((t-n)/1000);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
  return`<div class="cd">${d} hari ${h} jam<br>${m} menit ${s%60} detik<br><small>${l}</small></div>`}
 function open_(k){clearInterval(tm);let h;
- if(k=='nut')h=`<div class="em">💌</div><h2>Surat dari Pak Nutcracker</h2><p>Solasta,</p><p>Aku dititipin temanmu buat jagain surat ini. Katanya, dia bingung mau ngasih hadiah apa, jadi dia bikinin pohon ini aja.</p><p>Makasih ya udah jadi teman yang enak diajak ngobrol dan ngetawain hal receh bareng. Semoga Natal ini hangat, dan 2027 baik sama kamu.</p><p>Merry Christmas!<br>— temanmu</p>`;
+ if(k=='nut')h=`<div class="em">💌</div><h2>Surat dari Pak Nutcracker</h2><p class="nm">Halo {n},</p><p>Selamat Natal! Semoga kamu sehat selalu, dan semua yang kamu usahain dikasih jalan.</p><p>Makasih ya udah jadi teman yang baik. Semoga tahun baru nanti jauh lebih baik dari tahun-tahun sebelumnya.</p><p>Jaga diri, jangan lupa istirahat. Sampai ketemu lagi di Natal berikutnya!</p><p>— temanmu</p>`;
  else if(k=='clock'){h=`<div class="em">⏰</div><h2>Tinggal berapa lama?</h2><div id="cdv">${cd()}</div>`;tm=setInterval(()=>{$('#cdv').innerHTML=cd()},1000)}
- else if(k=='mush')h=`<div class="em">🍄</div><h2>Jamur ajaib</h2><p id="doa">${DOA[Math.floor(Math.random()*DOA.length)]}</p><button class="again" onclick="$('#doa').textContent=DOA[Math.floor(Math.random()*DOA.length)]">doa lain</button>`;
- else h=`<div class="em">${T[k][0]}</div><h2>${T[k][1]}</h2><p>${T[k][2]}</p>`;
- if(k==sa&&!found){found=true;hud();h=`<div class="em">🎅</div><h2>Ketemu! Ho ho ho!</h2><p>Kamu nemuin Santa di ketukan ke-${tr}. Hebat banget, Solasta! Selamat Natal ya.</p><button class="again" onclick="hide();shut()">sembunyikan lagi</button>`}
+ else if(k=='mush')h=`<div class="em">🍄</div><h2>Jamur ajaib</h2><p id="doa" class="nm">${doa()}</p><button class="again" onclick="$('#doa').innerHTML=fill(doa())">doa lain</button>`;
+ else h=`<div class="em">${T[k][0]}</div><h2 class="nm">${T[k][1]}</h2><p class="nm">${T[k][2]}</p>`;
+ if(k==sa&&!found){found=true;hud();h=`<div class="em">🎅</div><h2>Ketemu! Ho ho ho!</h2><p class="nm">Kamu nemuin Santa di ketukan ke-${tr}. Hebat banget, {n}! Sehat selalu, dan sampai ketemu di Natal berikutnya ya.</p><button class="again" onclick="hide();shut()">sembunyikan lagi</button>`}
  else if(!found)h+=`<p class="note">…Santa nggak ada di sini 🤫</p>`;
- $('#tc').innerHTML=h;$('#tag').classList.add('on');$('#ov').classList.add('on')}
+ // {n} diganti terakhir supaya nama aman dimasukkan ke HTML
+ $('#tc').innerHTML=fill(h);$('#tag').classList.add('on');$('#ov').classList.add('on')}
 function shut(){clearInterval(tm);$('#tag').classList.remove('on');$('#ov').classList.remove('on')}
 $$('.hs').forEach(b=>b.onclick=e=>{if(!found)tr++;hud();burst(e.clientX,e.clientY);open_(b.dataset.k)});
 $('#ov').onclick=$('#x').onclick=shut;hide();
